@@ -1,69 +1,38 @@
-# EEM305SimLab — 8051 Simulation Lab
+# EEM305SimLab - 8051 Simülasyon Laboratuvarı
 
-Prepared by **Sercan Sebetçi** as a simulation tool for the **EEM305 Microprocessors** course taught by Prof. Dr. Şuayb Çağrı Yener at Sakarya University.
+Sakarya Üniversitesi, Mühendislik Fakültesi, Elektrik-Elektronik Mühendisliği Bölümünde verilen **EEM305 Mikroişlemciler** dersi (Prof. Dr. Şuayb Çağrı Yener) kapsamında **Sercan Sebetçi** tarafından hazırlanmış bir simülasyon aracıdır.
 
-An interactive learning environment for the MCS-51 (8051) architecture. Run each instruction step by step and watch how the program counter, stack pointer, registers, internal RAM and flash memory change — or write your own assembly program and simulate it.
+MCS-51 (8051) mimarisi için etkileşimli bir öğrenme ortamıdır. Komutları adım adım çalıştırarak PC (Program Counter), SP (Stack Pointer), yazmaçlar, dahili RAM ve flash bellekteki değişimleri izleyebilir, kendi assembly programınızı yazıp simüle edebilirsiniz.
 
-## Quick Start
+## Çalıştırma
 
-- **Open in your browser:** https://sebetci.github.io/EEM305SimLab/EEM305SimLab.html
-- **Download:** save `EEM305SimLab.html` and double-click it. No installation or internet connection is required.
+1. Klasörün tamamını bilgisayara kopyalayınız: index.html, src/ ve vendor/
 
-## Features
+2. index.html dosyasına çift tıklayarak programı çalıştırınız.
 
-- **Subroutine Calls:** ACALL / LCALL / RET with PC, SP, stack, flash and RAM shown in micro-steps
-- **Code Lab:** syntax-highlighted editor with an in-browser 8051 assembler and emulator
-- **Data-Flow Diagram:** animated data packets moving between Flash ↔ CPU (PC, SP) ↔ RAM
-- **Timeline:** step-by-step chart of the SP and A registers
-- **Instruction Set:** all 111 8051 instructions with opcode, size, cycles and affected flags
-- English / Turkish interface, light / dark theme
+Kurulum, derleme ya da internet bağlantısı gerekmez.
 
-## Security and Verification
+Tarayıcı olarak Chrome veya Edge önerilir.
 
-The application **cannot access the network**: a Content Security Policy at the top of the file blocks all network requests at the browser level. See [SECURITY.md](SECURITY.md) for details.
+## Özellikler
 
-| Check | |
-|---|---|
-| SHA-256 (`EEM305SimLab.html`) | `c0694fec27c4f6ac0f228ab42924799173675e510fcacba01d99c7c2c437d7f9` |
-| VirusTotal report | [View report](https://www.virustotal.com/gui/file/c0694fec27c4f6ac0f228ab42924799173675e510fcacba01d99c7c2c437d7f9/detection) |
-| All checksums | [SHA256SUMS.txt](SHA256SUMS.txt) |
+- **Alt Program Çağrıları:** ACALL / LCALL / RET; PC, SP, stack, flash ve RAM (Mikro Adım Desteği)
+- **Code Lab:** Syntax renklendirmeli editör, tarayıcıda çalışan 8051 assembler ve emülatör
+- **Veri Akışı Diyagramı:** Flash - CPU (PC, SP) - RAM arasında hareket eden veri paketleri
+- **Zaman Çizelgesi:** SP ve A yazmaçlarının adım adım çalışma grafiği
+- **Register İzleme:** 38 register'dan istenenleri her adımda canlı izleme (Ayarlar › Yazmaçlar)
+- **Komut Seti:** 8051 Mimarisi tarafıdan sunulan 111 komut desteklenir; opcode, byte, çevrim ve etkilenen bayraklarla
 
-To verify the file on Windows (PowerShell):
-
-```powershell
-Get-FileHash EEM305SimLab.html -Algorithm SHA256
-```
-
-On macOS: `shasum -a 256 EEM305SimLab.html` · On Linux: `sha256sum EEM305SimLab.html`
-
-## Building From Source
-
-Requirements: Node.js 18+ and Python 3.
-
-```bash
-cd build
-npm ci
-npm run build
-```
-
-The build embeds the libraries, fonts and icons into `src/EEM305SimLab.src.html` and writes `EEM305SimLab.html` to the repository root. The build is reproducible: the same source always produces the same SHA-256.
-
-## Repository Structure
+## Klasör Yapısı
 
 ```
-EEM305SimLab.html          Ready-to-use single file (built)
-index.html                 Redirect page for GitHub Pages
-SHA256SUMS.txt             SHA-256 checksums
-SECURITY.md                Security document
-THIRD_PARTY_LICENSES.md    Licenses of the embedded libraries
-src/EEM305SimLab.src.html  Readable source code
-build/                     Build script and pinned dependencies
+index.html          Program Açılış Dosyası
+src/css/            Stil Dosyaları
+src/js/             Program Kodu (Assembler, Emülatör, Ekranlar)
+vendor/             Hazır kütüphaneler
+docs/               Belgeler
 ```
 
-## Third-Party Libraries
-
-CodeMirror 6 (MIT) · Chart.js 4.6.1 (MIT) · GSAP 3.15.1 (GSAP Standard License) · Lucide 1.70.0 (ISC) · Inter and JetBrains Mono (SIL OFL 1.1). License texts: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
-
-## Contact
+## İletişim
 
 sercan.sebetci@ogr.sakarya.edu.tr

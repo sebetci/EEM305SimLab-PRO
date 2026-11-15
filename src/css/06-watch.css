@@ -1,0 +1,21 @@
+/**
+ * @file        src/css/06-watch.css
+ * @summary     Simülasyon ekranındaki "İzlenen" register şeridi ("#watch").
+ * @description Ayarlar › Register'lar sekmesinde seçilen register'lar burada kart olarak gösterilir.
+ *
+ * @author      Sercan Sebetçi <sercan.sebetci@ogr.sakarya.edu.tr>
+ * @copyright   2026 Sercan Sebetçi
+ * @license     MIT
+ * @version     1.2.0 (2026-11-15)
+ */
+.watchBar{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;flex:none;padding-top:2px}
+.watchBar[hidden]{display:none}
+.wTitle{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;padding:2px 0}
+.wReg{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:2px 9px;min-width:64px;cursor:default}
+.wReg.changed{border-color:var(--chg);background:color-mix(in srgb, var(--chg) 6%, var(--card))}
+.wName{font-size:10.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+.wName small{font-weight:400;margin-left:5px;color:var(--dim);font-family:var(--monoFont);font-size:9.5px}
+.wVal{font-size:14px;font-weight:650;white-space:nowrap;line-height:1.35}
+.wReg.changed .wVal{color:var(--chg)}
+.wSub{font-size:10px;color:var(--muted);white-space:nowrap}
+@media (max-height:780px){.wReg{padding:1px 7px}.wVal{font-size:13px}}

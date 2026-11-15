@@ -1,12 +1,123 @@
 <!DOCTYPE html>
+<!--
+  @file        index.html
+  @summary     Programın açılış dosyası: stilleri, kütüphaneleri ve programın kodunu sırayla yükler.
+  @description Bu dosyaya çift tıklamak programı tarayıcıda açar; kurulum, derleme ya da sunucu gerekmez.
+               Dosya yalnızca sayfanın iskeletini (üst menü, sayfa kutusu, sayfa altı) içerir; ekranların
+               tamamı JavaScript tarafından `<div id="app">` kutusunun içine çizilir (src/js/core/router.js).
+
+               Yükleme sırası:
+                 1. Stil dosyaları (src/css/)    — ad sırasıyla; aynı kural için sonraki dosya öncekini ezer.
+                 2. Hazır kütüphaneler (vendor/) — her biri tarayıcıda bir genel (global) nesne tanımlar.
+                 3. Programın kodu (src/js/)     — temel yardımcılar > emülatör > simülasyon > Code Lab > sayfalar > yönlendirme > başlangıç (main.js).
+
+               Bütün .js dosyaları aynı sayfada çalışır ve birbirinin fonksiyonlarını
+               doğrudan kullanır. Bir dosya yüklenirken bir şeyi HEMEN kullanıyorsa,
+			   o şeyi tanımlayan dosya daha önce yüklenmiş olmalıdır; aksi hâlde tarayıcı
+               konsolunda "ReferenceError: ... is not defined" hatası görülür.
+
+               Yeni bir .js ya da .css dosyası eklendiğinde buraya da bir <script> ya da <link> satırı eklenmelidir;
+               eklenmezse dosya hiç yüklenmez.
+
+  @author      Sercan Sebetçi <sercan.sebetci@ogr.sakarya.edu.tr>
+  @copyright   2026 Sercan Sebetçi
+  @license     MIT
+  @version     1.2.0 (2026-11-15)
+-->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<meta http-equiv="refresh" content="0; url=EEM305SimLab.html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  === Güvenlik: İçerik Güvenliği Politikası (CSP) ===
+  default-src 'none'          : açıkça izin verilmeyen hiçbir şey yüklenemez.
+  script-src / style-src      : yalnızca projenin kendi klasöründeki ('self') dosyalar ve sayfa içi kod.
+  font-src 'self'             : yalnızca vendor/fonts/ altındaki yazı tipleri.
+  connect-src 'none'          : sayfa internete veri gönderemez, internetten veri çekemez.
+  form-action 'none'          : form gönderilemez.
+  Bu satır değiştirilmemelidir; internetten dosya yükleyen bir şey eklemek bu kuralı bozar.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
 <title>EEM305SimLab</title>
+
+<!-- === Stil dosyaları (src/css/): ad sırasıyla yüklenir; aynı kural için sonraki dosya öncekini ezer === -->
+<link rel="stylesheet" href="src/css/00-fonts.css">
+<link rel="stylesheet" href="src/css/01-theme.css">
+<link rel="stylesheet" href="src/css/02-layout.css">
+<link rel="stylesheet" href="src/css/03-home.css">
+<link rel="stylesheet" href="src/css/04-settings.css">
+<link rel="stylesheet" href="src/css/05-sim.css">
+<link rel="stylesheet" href="src/css/06-watch.css">
+<link rel="stylesheet" href="src/css/07-lab.css">
+<link rel="stylesheet" href="src/css/08-instructions.css">
+<link rel="stylesheet" href="src/css/09-about.css">
 </head>
-<body style="font-family:system-ui,sans-serif;padding:40px">
-<p>Redirecting to <a href="EEM305SimLab.html">EEM305SimLab</a>…</p>
+<body>
+<!-- === Sayfa iskeleti === -->
+<!-- Üst menü. Bağlantı yazıları dile göre core/router.js → applyChrome() tarafından doldurulur. -->
+<nav id="topNav">
+  <div class="brand" onclick="location.hash='#/'"><span class="chip">EEM305</span><span>Simulation Lab</span></div>
+  <div class="links">
+    <a href="#/" id="navHome"></a>
+    <a href="#/instructions" id="navIsa"></a>
+    <a href="#/settings" id="navSet"></a>
+    <a href="#/about" id="navDev"></a>
+  </div>
+</nav>
+<!-- Sayfa kutusu: her ekran (ana sayfa, simülasyon, Code Lab …) bu kutunun içine baştan çizilir. -->
+<div id="app"></div>
+<!-- Sayfa altı: ders bilgisi, core/router.js → applyChrome() tarafından yazılır. -->
+<footer id="footer"></footer>
+
+<!-- === Hazır kütüphaneler (vendor/): her biri tarayıcıda bir genel (global) nesne tanımlar === -->
+<script src="vendor/codemirror/codemirror.min.js"></script>        <!-- CM: Code Lab kod editörü -->
+<script src="vendor/chartjs/chart.umd.min.js"></script>            <!-- Chart: zaman çizelgesi grafiği -->
+<script src="vendor/gsap/gsap.min.js"></script>                    <!-- gsap: animasyonlar -->
+<script src="vendor/gsap/MotionPathPlugin.min.js"></script>        <!-- MotionPathPlugin: ok boyunca hareket -->
+<script src="vendor/lucide/icons.js"></script>                     <!-- LUCIDE_ICONS: arayüz ikonları -->
+
+<!-- === Programın kodu (src/js/): temel yardımcılar → emülatör → simülasyon → Code Lab → sayfalar → başlangıç === -->
+<!-- Dil ve temel yardımcılar (her katman kullanır; en başta yüklenir) -->
+<script src="src/js/i18n/bilingual.js"></script>
+<script src="src/js/i18n/uiText.js"></script>
+<script src="src/js/core/dom.js"></script>
+<script src="src/js/core/settings.js"></script>
+<script src="src/js/core/keyboard.js"></script>
+<script src="src/js/core/navState.js"></script>
+<script src="src/js/config/course.js"></script>
+<script src="src/js/config/simulations.js"></script>
+<!-- 8051 assembler ve emülatör (ekrana dokunmaz; dışarıya index.js'teki A51 nesnesiyle açılır) -->
+<script src="src/js/emulator/format.js"></script>
+<script src="src/js/emulator/sfr.js"></script>
+<script src="src/js/emulator/cpu.js"></script>
+<script src="src/js/emulator/instructionTable.js"></script>
+<script src="src/js/emulator/assembler.js"></script>
+<script src="src/js/emulator/descriptions.js"></script>
+<script src="src/js/emulator/registerSnapshot.js"></script>
+<script src="src/js/emulator/runner.js"></script>
+<script src="src/js/emulator/opcodeInfo.js"></script>
+<script src="src/js/emulator/index.js"></script>
+<!-- Simülasyon ekranı ve hazır simülasyonlar -->
+<script src="src/js/sim/registers.js"></script>
+<script src="src/js/sim/dataFlow.js"></script>
+<script src="src/js/sim/timeline.js"></script>
+<script src="src/js/sim/animations.js"></script>
+<script src="src/js/sim/simView.js"></script>
+<script src="src/js/sim/models/callStackModel.js"></script>
+<!-- Code Lab -->
+<script src="src/js/lab/examples.js"></script>
+<script src="src/js/lab/labModel.js"></script>
+<script src="src/js/lab/asmLanguage.js"></script>
+<!-- Sayfalar -->
+<script src="src/js/pages/home.js"></script>
+<script src="src/js/pages/about.js"></script>
+<script src="src/js/pages/instructionSetData.js"></script>
+<script src="src/js/pages/instructions.js"></script>
+<script src="src/js/pages/lab.js"></script>
+<script src="src/js/pages/settings.js"></script>
+<!-- Sayfa yönlendirme ve programın başlangıcı (EN SONDA olmalı: diğer bütün dosyaları kullanır) -->
+<script src="src/js/core/router.js"></script>
+<script src="src/js/main.js"></script>
 </body>
 </html>

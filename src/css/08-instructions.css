@@ -1,0 +1,30 @@
+/**
+ * @file        src/css/08-instructions.css
+ * @summary     Komut Seti sayfası: arama çubuğu, grup filtresi ve komut tabloları.
+ * @description Sayfa pages/instructions.js tarafından üretilir.
+ *
+ * @author      Sercan Sebetçi <sercan.sebetci@ogr.sakarya.edu.tr>
+ * @copyright   2026 Sercan Sebetçi
+ * @license     MIT
+ * @version     1.2.0 (2026-11-15)
+ */
+.isaWrap{max-width:1180px}
+.isaWrap h1 .ic{color:var(--accent)}
+.isaLegend{margin-top:14px;font-size:13px;color:var(--muted);line-height:1.7}
+.isaLegend b{color:var(--text);font-family:var(--monoFont);font-weight:600}
+.isaBar{position:sticky;top:52px;z-index:5;background:var(--bg);display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 0}
+.isaSearch{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:0 10px;flex:1;min-width:240px}
+.isaSearch .ic{color:var(--muted);margin:0}
+.isaSearch input{border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:14px;padding:8px 2px;width:100%}
+.isaCount{font-size:13px;color:var(--muted);font-family:var(--monoFont)}
+.isaGroup{margin-bottom:14px;padding:18px 22px}
+.isaTbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.isaTbl th{text-align:left;font-size:11px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border)}
+.isaTbl td{padding:5px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+.isaTbl tr:not(.famRow):hover td{background:var(--soft)}
+.isaTbl td.num{text-align:center}
+.isaSyn{font-weight:600;white-space:nowrap}
+.isaOp{color:var(--muted)}
+.isaFlags{font-size:12px;color:var(--chg);white-space:nowrap}
+.famRow td{background:var(--soft);font-size:13px;color:var(--muted);padding:7px 8px}
+.famName{display:inline-block;min-width:64px;font-weight:700;color:var(--accent);margin-right:10px}

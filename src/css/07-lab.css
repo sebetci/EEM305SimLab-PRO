@@ -1,0 +1,29 @@
+/**
+ * @file        src/css/07-lab.css
+ * @summary     Code Lab editör sayfası.
+ * @description Editörün kendi renkleri pages/lab.js içindeki "CM.EditorView.theme(...)" bloğundadır.
+ *
+ * @author      Sercan Sebetçi <sercan.sebetci@ogr.sakarya.edu.tr>
+ * @copyright   2026 Sercan Sebetçi
+ * @license     MIT
+ * @version     1.2.0 (2026-11-15)
+ */
+/* === Code Lab: editör === */
+.labPage{height:calc(100vh - 52px);display:flex;flex-direction:column;gap:12px;padding:16px 20px;max-width:1800px;margin:0 auto}
+.labHead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.labHead h2{margin:0 12px 0 0;display:flex;align-items:center}
+.hintKey{font-size:11.5px;color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-family:var(--monoFont)}
+.editor .cm-editor{flex:1;min-width:0}
+.labHead select{font:inherit;font-size:14px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:6px 10px}
+.labBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
+.editor{display:flex;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;min-height:0}
+.side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+.side .card{padding:14px 16px}
+.side h3{font-size:14px;margin:0 0 8px}
+.errItem{font-size:13px;color:#dc2626;padding:4px 0;cursor:pointer;border-bottom:1px solid var(--border)}
+.okMsg{font-size:13px;color:var(--ok)}
+.ref{font-size:12.5px;color:var(--muted);line-height:1.6}
+.ref code{font-family:var(--monoFont);font-size:12px;color:var(--text);background:var(--soft);border-radius:4px;padding:0 4px}
+.mnList{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.mnList span{font-family:var(--monoFont);font-size:11px;background:var(--soft);border:1px solid var(--border);border-radius:4px;padding:0 5px;color:var(--text)}
+@media (max-width:1000px){.labPage{height:auto}.labBody{grid-template-columns:1fr}.editor{height:520px}}

@@ -1,0 +1,36 @@
+/**
+ * @file        src/css/01-theme.css
+ * @summary     Tema renkleri (açık / koyu), yazı tipi değişkenleri ve temel öğeler.
+ * @description Renkler YALNIZCA CSS değişkenleri üzerinden kullanılır; böylece açık ve koyu temada
+ *              çalışır. Koyu tema "<html data-theme="dark">" ile seçilir (bkz. core/router.js > applyChrome).
+ *              Önemli renkler: "--accent` vurgu (SP, düğmeler) / "--pc" program sayacı /
+ *              `--chg` bu adımda değişen değer / `--ok` geçerli stack verisi.
+ *
+ * @author      Sercan Sebetçi <sercan.sebetci@ogr.sakarya.edu.tr>
+ * @copyright   2026 Sercan Sebetçi
+ * @license     MIT
+ * @version     1.2.0 (2026-11-15)
+ */
+/* === Tema renkleri === */
+:root{
+  --bg:#f4f6fa;--card:#ffffff;--soft:#f3f5f9;--text:#0f172a;--muted:#64748b;--border:#e3e8ef;
+  --accent:#2563eb;--accentBg:#e0eaff;--onAccent:#ffffff;
+  --pc:#7c3aed;--pcBg:#efe9ff;
+  --chg:#c2410c;--chgBg:#ffedd5;--ok:#15803d;--okBg:#dcfce7;--dim:#a0aec0;
+  --nav:#0f172a;--navText:#f1f5f9;--navMuted:#94a3b8;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--card:#111827;--soft:#172033;--text:#e5e7eb;--muted:#94a3b8;--border:#233046;
+  --accent:#60a5fa;--accentBg:#1b3358;--onAccent:#0b1120;
+  --pc:#c4b5fd;--pcBg:#2b1d55;
+  --chg:#fdba74;--chgBg:#43200a;--ok:#4ade80;--okBg:#06301a;--dim:#4b5563;
+  --nav:#060a14;--navText:#e5e7eb;--navMuted:#94a3b8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+:root{--uiFont:"Inter Var",Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--monoFont:"JetBrains Mono Var","JetBrains Mono",Consolas,ui-monospace,monospace}
+body{font-family:var(--uiFont);font-feature-settings:"cv11","ss01";background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.mono{font-family:var(--monoFont)}
+button{font:inherit}

@@ -1,0 +1,38 @@
+/**
+ * @file        src/css/02-layout.css
+ * @summary     Üst menü, sayfa iskeleti, kart, düğme, etiket, ikon ve sayfa altı.
+ * @description Bütün sayfaların ortak kullandığı öğeler.
+ *
+ * @author      Sercan Sebetçi <sercan.sebetci@ogr.sakarya.edu.tr>
+ * @copyright   2026 Sercan Sebetçi
+ * @license     MIT
+ * @version     1.2.0 (2026-11-15)
+ */
+/* === Üst menü === */
+nav{position:sticky;top:0;z-index:20;height:52px;background:var(--nav);color:var(--navText);display:flex;align-items:center;gap:28px;padding:0 28px}
+.brand{font-weight:700;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:15px}
+.chip{background:var(--accent);color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;letter-spacing:.3px}
+nav .links{display:flex;gap:4px}
+nav .links a{color:var(--navMuted);padding:7px 14px;border-radius:8px;font-size:14px;text-decoration:none}
+nav .links a.active,nav .links a:hover{color:var(--navText);background:rgba(255,255,255,.09)}
+body.simMode nav,body.simMode footer{display:none}
+
+.wrap{max-width:1280px;margin:0 auto;padding:32px 28px}
+h1{font-size:28px;margin:0 0 8px;letter-spacing:-.3px;font-weight:700}
+h2{font-size:18px;margin:0 0 14px;font-weight:650}
+.lead{color:var(--muted);max-width:none;font-size:16px;margin:0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px 28px}
+.btn{font-size:14px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--onAccent)}
+.btn:disabled{opacity:.4;cursor:default}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;border-radius:6px;padding:2px 9px;background:var(--soft);color:var(--muted);border:1px solid var(--border)}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 24px 28px}
+
+/* === İkonlar (Lucide, satır içi SVG) === */
+.ic{width:1.1em;height:1.1em;vertical-align:-0.17em;margin-right:.42em;flex:none}
+.ic.r{margin-right:0;margin-left:.42em}
+.btn{display:inline-flex;align-items:center;justify-content:center}
+.iconBtn{display:inline-flex;align-items:center;justify-content:center}.iconBtn .ic{margin:0;width:17px;height:17px}
+h2 .ic,h3 .ic{color:var(--accent)}

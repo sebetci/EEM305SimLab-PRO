@@ -1,0 +1,26 @@
+/**
+ * @file        src/css/03-home.css
+ * @summary     Ana sayfa: ders kartı ve simülasyon kartları.
+ * @description Kartlar pages/home.js tarafından üretilir; `"soon"` kartlar soluk gösterilir.
+ *
+ * @author      Sercan Sebetçi <sercan.sebetci@ogr.sakarya.edu.tr>
+ * @copyright   2026 Sercan Sebetçi
+ * @license     MIT
+ * @version     1.2.0 (2026-11-15)
+ */
+/* === Ana sayfa === */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:16px}
+.simCard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,transform .15s}
+.simCard.ready{cursor:pointer}
+.simCard.ready:hover{border-color:var(--accent);transform:translateY(-2px)}
+.simCard.soon{opacity:.55}
+.simCard .title{font-weight:650;font-size:16px}
+.simCard .desc{color:var(--muted);font-size:14px;flex:1}
+.status{font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px;align-self:flex-start}
+.status.ready{background:var(--okBg);color:var(--ok)}
+.status.soon{background:var(--soft);color:var(--muted)}
+.secTitle{font-size:14px;font-weight:650;color:var(--muted);margin:32px 0 0}
+.cardTop{display:flex;justify-content:space-between;align-items:center}
+.cardIcon{width:38px;height:38px;border-radius:10px;background:var(--accentBg);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.cardIcon .ic{margin:0;width:20px;height:20px}
+.simCard.soon .cardIcon{background:var(--soft);color:var(--muted)}

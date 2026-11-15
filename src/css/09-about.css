@@ -1,0 +1,18 @@
+/**
+ * @file        src/css/09-about.css
+ * @summary     Hakkında sayfası: kaynak listeleri ve kütüphane tablosu.
+ * @description Sayfa pages/about.js tarafından üretilir.
+ *
+ * @author      Sercan Sebetçi <sercan.sebetci@ogr.sakarya.edu.tr>
+ * @copyright   2026 Sercan Sebetçi
+ * @license     MIT
+ * @version     1.2.0 (2026-11-15)
+ */
+.resH{font-size:13px;font-weight:650;color:var(--muted);margin:14px 0 6px}
+.resP{margin:0;font-size:14.5px}
+.resL{margin:0;padding-left:20px;font-size:14.5px}
+.resL li{margin-bottom:4px}
+.libTbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.libTbl td{padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top;white-space:normal}
+.libTbl td:first-child{font-weight:600;white-space:nowrap}
+.libTbl td:nth-child(2),.libTbl td:nth-child(3){white-space:nowrap;color:var(--muted)}
