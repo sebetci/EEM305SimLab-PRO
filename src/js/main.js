@@ -9,10 +9,14 @@
  * @author      Sercan Sebetçi <sercan.sebetci@ogr.sakarya.edu.tr>
  * @copyright   2026 Sercan Sebetçi
  * @license     MIT
- * @version     1.2.0 (2026-11-15)
+ * @version     1.4.0 (2026-11-25)
  */
 
 // GSAP: boş hedef uyarılarını kapat, hareket yolu eklentisini kaydet
 if (window.gsap) { gsap.config({ nullTargetWarn: false }); if (window.MotionPathPlugin) gsap.registerPlugin(MotionPathPlugin); }
+
+// Çekirdek ve kristal ayarı emülatöre aktarılır (ekran yeniden çizilmeden ÖNCE: bu dinleyici router'ınkinden önce kaydedilir)
+A51.setClock(settings.core, settings.xtal);
+onSettingsChange(k => { if (k === "core" || k === "xtal" || k === null) A51.setClock(settings.core, settings.xtal); });
 
 startRouter();

@@ -21,10 +21,18 @@
  *              | `a11`        | 11 bit adres (ACALL/AJMP)            | 1    |
  *              | `a16`        | 16 bit adres (LCALL/LJMP)            | 2    |
  *
+ *              Ön işleme her biçime şu alanları da ekler:
+ *                - `cyc`: çekirdeğe göre makine çevrimi (machine cycle) sayısı: `{ i8051, aduc841 }`.
+ *                  Klasik 8051 (1 cycle = 12 saat periyodu): varsayılan 1; 2 ve 4 cycle'lıklar {@link CYCLES_2}, {@link CYCLES_4}.
+ *                  ADuC841 (1 cycle = 1 saat periyodu): {@link ADUC_CYCLES} (veri sayfası Table 5).
+ *                  Geçerli çekirdeğin değeri clock.js > cyclesOf(form) ile okunur.
+ *                - `rmw`: oku-değiştir-yaz komutu mu (port okunurken pinler yerine latch okunur; bkz. cpu.js > rd).
+ *                - `writesFirst`: ilk `dir` / `bit` operandına yazıyor mu (port yön analizi; bkz. portUsage.js).
+ *
  * @author      Sercan Sebetçi <sercan.sebetci@ogr.sakarya.edu.tr>
  * @copyright   2026 Sercan Sebetçi
  * @license     MIT
- * @version     1.2.0 (2026-11-15)
+ * @version     1.4.0 (2026-11-25)
  */
 
 /**
@@ -166,12 +174,70 @@ def("DJNZ Rn,rel", 0xD8, (c, o) => { const v = (rd(c, rAddr(c, o.n)) - 1) & 255;
 def("DJNZ dir,rel", 0xD5, (c, o) => { const v = (rd(c, o.dir) - 1) & 255; wr(c, o.dir, v); c.cond = v !== 0; if (c.cond) jmp(c, o.rel); });
 def("NOP", 0x00, () => {});
 
-// === Ön işleme: her biçime mn (komut adı), ops (roller) ve len (byte sayısı) eklenir ===
+// === Makine çevrimi (Intel MCS-51 kullanıcı kılavuzu) ===
+
+/**
+ * 2 makine çevriminde işlenen biçimler. Listede olmayan biçimler 1 cycle'dir (4 cycle'likler hariç).
+ * Bütün atlama, çağırma ve dönüş komutları 2 cycle'dir.
+ * @type {string[]}
+ */
+const CYCLES_2 = ["MOV Rn,dir", "MOV dir,#imm", "MOV dir,Rn", "MOV dir,@Ri", "MOV dir,dir", "MOV @Ri,dir", "MOV DPTR,#imm16", "MOV bit,C",
+  "MOVC A,@A+DPTR", "PUSH dir", "POP dir", "INC DPTR", "ANL dir,#imm", "ORL dir,#imm", "XRL dir,#imm",
+  "ACALL a11", "LCALL a16", "RET", "RETI", "AJMP a11", "LJMP a16", "SJMP rel", "JMP @A+DPTR", "JZ rel", "JNZ rel", "JC rel", "JNC rel",
+  "JB bit,rel", "JNB bit,rel", "CJNE A,#imm,rel", "CJNE A,dir,rel", "CJNE Rn,#imm,rel", "CJNE @Ri,#imm,rel", "DJNZ Rn,rel", "DJNZ dir,rel"];
+
+/**
+ * 4 makine çevriminde işlenen biçimler.
+ * @type {string[]}
+ */
+const CYCLES_4 = ["MUL AB", "DIV AB"];
+
+/**
+ * Oku-değiştir-yaz (read-modify-write) komut adları. İlk operandları `dir` ya da `bit` olduğunda hedefi
+ * önce okur, değiştirip geri yazarlar; port okurken pinleri değil LATCH'i okurlar. `MOV bit,C` de bu gruptadır.
+ * @type {string[]}
+ */
+const RMW_MNEMONICS = ["ANL", "ORL", "XRL", "INC", "DEC", "DJNZ", "CPL", "CLR", "SETB"];
+
+/**
+ * İlk `dir` / `bit` operandı HEDEF olan (oraya yazan) komut adları.
+ * @type {string[]}
+ */
+const DEST_MNEMONICS = ["MOV", "POP", "XCH", "ANL", "ORL", "XRL", "INC", "DEC", "DJNZ", "CPL", "CLR", "SETB"];
+
+/**
+ * ADuC841'de her biçimin cycle sayısı (ADuC841/842/843 veri sayfası, Table 5; 1 cycle = 1 saat periyodu).
+ * Not: veri sayfası XRL A,@Ri için 2 byte yazar; opcode yapısı gereği 1 byte'tır, cycle değeri (2) kullanılır.
+ * @type {Object<string, number>}
+ */
+const ADUC_CYCLES = {
+  "ADD A,Rn": 1, "ADD A,@Ri": 2, "ADD A,dir": 2, "ADD A,#imm": 2, "ADDC A,Rn": 1, "ADDC A,@Ri": 2, "ADDC A,dir": 2, "ADDC A,#imm": 2,
+  "SUBB A,Rn": 1, "SUBB A,@Ri": 2, "SUBB A,dir": 2, "SUBB A,#imm": 2, "INC A": 1, "INC Rn": 1, "INC @Ri": 2, "INC dir": 2, "INC DPTR": 3,
+  "DEC A": 1, "DEC Rn": 1, "DEC @Ri": 2, "DEC dir": 2, "MUL AB": 9, "DIV AB": 9,
+  "ANL A,Rn": 1, "ANL A,@Ri": 2, "ANL A,dir": 2, "ANL A,#imm": 2, "ANL dir,A": 2, "ANL dir,#imm": 3,
+  "ORL A,Rn": 1, "ORL A,@Ri": 2, "ORL A,dir": 2, "ORL A,#imm": 2, "ORL dir,A": 2, "ORL dir,#imm": 3,
+  "XRL A,Rn": 1, "XRL A,@Ri": 2, "XRL A,dir": 2, "XRL A,#imm": 2, "XRL dir,A": 2, "XRL dir,#imm": 3,
+  "CLR A": 1, "CPL A": 1, "SWAP A": 1, "RL A": 1, "RLC A": 1, "RR A": 1, "RRC A": 1,
+  "MOV A,Rn": 1, "MOV A,@Ri": 2, "MOV Rn,A": 1, "MOV @Ri,A": 2, "MOV A,dir": 2, "MOV A,#imm": 2, "MOV Rn,#imm": 2, "MOV dir,A": 2,
+  "MOV Rn,dir": 2, "MOV dir,Rn": 2, "MOV @Ri,#imm": 2, "MOV dir,@Ri": 2, "MOV @Ri,dir": 2, "MOV dir,dir": 3, "MOV dir,#imm": 3,
+  "MOV DPTR,#imm16": 3, "MOVC A,@A+DPTR": 4, "PUSH dir": 2, "POP dir": 2, "XCH A,Rn": 1, "XCH A,@Ri": 2, "XCH A,dir": 2,
+  "CLR C": 1, "CLR bit": 2, "SETB C": 1, "SETB bit": 2, "CPL C": 1, "CPL bit": 2, "MOV C,bit": 2, "MOV bit,C": 2,
+  "JMP @A+DPTR": 3, "RET": 4, "RETI": 4, "ACALL a11": 3, "AJMP a11": 3, "SJMP rel": 3, "JC rel": 3, "JNC rel": 3, "JZ rel": 3, "JNZ rel": 3,
+  "DJNZ Rn,rel": 3, "LJMP a16": 4, "LCALL a16": 4, "JB bit,rel": 4, "JNB bit,rel": 4, "CJNE A,dir,rel": 4, "CJNE A,#imm,rel": 4,
+  "CJNE Rn,#imm,rel": 4, "CJNE @Ri,#imm,rel": 4, "DJNZ dir,rel": 4, "NOP": 1
+};
+
+// === Ön işleme: her biçime mn (komut adı), ops (roller), len (byte), cyc (cycle), rmw ve writesFirst eklenir ===
 FORMS.forEach(f => {
   const sp = f.spec.indexOf(" ");
   f.mn = sp < 0 ? f.spec : f.spec.slice(0, sp);
   f.ops = sp < 0 ? [] : f.spec.slice(sp + 1).split(",");
   f.len = 1 + f.ops.reduce((s, r) => s + ({ "#imm": 1, "#imm16": 2, dir: 1, bit: 1, rel: 1, a11: 1, a16: 2 }[r] || 0), 0);
+  f.cyc = { i8051: CYCLES_4.includes(f.spec) ? 4 : CYCLES_2.includes(f.spec) ? 2 : 1, aduc841: ADUC_CYCLES[f.spec] };
+  if (!f.cyc.aduc841) throw new Error("ADuC841 cycle değeri eksik: " + f.spec);
+  const firstMem = f.ops[0] === "dir" || f.ops[0] === "bit";
+  f.rmw = firstMem && (RMW_MNEMONICS.includes(f.mn) || f.spec === "MOV bit,C");
+  f.writesFirst = firstMem && DEST_MNEMONICS.includes(f.mn);
 });
 /**
  * Desteklenen komut adları (tekrarsız), ör. `["MOV", "MOVC", "PUSH", …]`.

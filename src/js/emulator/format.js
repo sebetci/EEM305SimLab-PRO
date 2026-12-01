@@ -7,7 +7,7 @@
  * @author      Sercan Sebetçi <sercan.sebetci@ogr.sakarya.edu.tr>
  * @copyright   2026 Sercan Sebetçi
  * @license     MIT
- * @version     1.2.0 (2026-11-15)
+ * @version     1.3.0 (2026-11-25)
  */
 
 /**
@@ -23,3 +23,10 @@ const h2 = n => (n & 255).toString(16).toUpperCase().padStart(2, "0");
  * @returns {string} Örn. `0x30` > `"0030"`.
  */
 const h4 = n => (n & 0xFFFF).toString(16).toUpperCase().padStart(4, "0");
+
+/**
+ * 8 bitlik değeri boşlukla ikiye bölünmüş ikilik metne çevirir.
+ * @param {number} n - Sayı (yalnızca düşük 8 bit kullanılır).
+ * @returns {string} Örn. `0xA5` > `"1010 0101"`.
+ */
+const b8 = n => (n & 255).toString(2).padStart(8, "0").replace(/(\d{4})(\d{4})/, "$1 $2");

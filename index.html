@@ -22,7 +22,7 @@
   @author      Sercan Sebetçi <sercan.sebetci@ogr.sakarya.edu.tr>
   @copyright   2026 Sercan Sebetçi
   @license     MIT
-  @version     1.2.0 (2026-11-15)
+  @version     1.4.0 (2026-12-01)
 -->
 <html lang="en">
 <head>
@@ -52,6 +52,7 @@
 <link rel="stylesheet" href="src/css/07-lab.css">
 <link rel="stylesheet" href="src/css/08-instructions.css">
 <link rel="stylesheet" href="src/css/09-about.css">
+<link rel="stylesheet" href="src/css/10-ports.css">
 </head>
 <body>
 <!-- === Sayfa iskeleti === -->
@@ -90,19 +91,29 @@
 <!-- 8051 assembler ve emülatör (ekrana dokunmaz; dışarıya index.js'teki A51 nesnesiyle açılır) -->
 <script src="src/js/emulator/format.js"></script>
 <script src="src/js/emulator/sfr.js"></script>
+<script src="src/js/emulator/clock.js"></script>
 <script src="src/js/emulator/cpu.js"></script>
 <script src="src/js/emulator/instructionTable.js"></script>
 <script src="src/js/emulator/assembler.js"></script>
 <script src="src/js/emulator/descriptions.js"></script>
+<script src="src/js/emulator/timers.js"></script>
+<script src="src/js/emulator/interrupts.js"></script>
+<script src="src/js/emulator/signal.js"></script>
+<script src="src/js/emulator/adc.js"></script>
+<script src="src/js/emulator/dac.js"></script>
+<script src="src/js/emulator/pwm.js"></script>
 <script src="src/js/emulator/registerSnapshot.js"></script>
 <script src="src/js/emulator/runner.js"></script>
 <script src="src/js/emulator/opcodeInfo.js"></script>
+<script src="src/js/emulator/portUsage.js"></script>
 <script src="src/js/emulator/index.js"></script>
 <!-- Simülasyon ekranı ve hazır simülasyonlar -->
 <script src="src/js/sim/registers.js"></script>
 <script src="src/js/sim/dataFlow.js"></script>
 <script src="src/js/sim/timeline.js"></script>
 <script src="src/js/sim/animations.js"></script>
+<script src="src/js/sim/periph.js"></script>
+<script src="src/js/sim/scope.js"></script>
 <script src="src/js/sim/simView.js"></script>
 <script src="src/js/sim/models/callStackModel.js"></script>
 <!-- Code Lab -->

@@ -15,7 +15,7 @@
  * @author      Sercan Sebetçi <sercan.sebetci@ogr.sakarya.edu.tr>
  * @copyright   2026 Sercan Sebetçi
  * @license     MIT
- * @version     1.2.0 (2026-11-15)
+ * @version     1.4.0 (2026-11-25)
  */
 
 /**
@@ -27,6 +27,8 @@
  * @property {boolean} resume                      Simülasyon son bakılan adımdan mı açılsın.
  * @property {string[]} watchRegs                  Canlı izlenen register'ların id'leri (bkz. sim/registers.js > REGISTERS).
  * @property {"hex"|"bin"|"dec"} watchFormat       İzleme şeridindeki değer biçimi.
+ * @property {"aduc841"|"i8051"} core              Çekirdek: ADuC841 (tek çevrimli) ya da klasik 8051 (bkz. emulator/clock.js).
+ * @property {number} xtal                         Kristal frekansı (MHz).
  */
 
 // === Tarayıcı hafızası (localStorage) ===
@@ -66,7 +68,7 @@ const LS_KEY = "eem305.settings";
  * Varsayılan ayarlar: programın ilk açılıştaki hâli.
  * @type {Settings}
  */
-const SETTING_DEFAULTS = { lang: "en", theme: "system", animation: true, resume: true, watchRegs: [], watchFormat: "hex" };
+const SETTING_DEFAULTS = { lang: "en", theme: "system", animation: true, resume: true, watchRegs: [], watchFormat: "hex", core: "aduc841", xtal: 11.0592 };
 
 /**
  * Tarayıcı hafızasındaki ayarları okur.

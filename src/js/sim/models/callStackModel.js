@@ -12,7 +12,7 @@
  * @author      Sercan Sebetçi <sercan.sebetci@ogr.sakarya.edu.tr>
  * @copyright   2026 Sercan Sebetçi
  * @license     MIT
- * @version     1.2.0 (2026-11-15)
+ * @version     1.5.0 (2026-12-01)
  */
 
 /**
@@ -49,6 +49,9 @@ function buildCallStackModel() {
   ];
   const ROW = {};
   FLASH.forEach((f, k) => { if (f.a) ROW[f.a] = k; });
+  // Her satırın komut biçimi: cycle sayısı seçili çekirdeğe göre instructionTable.js'ten okunur (A51.cyclesOf)
+  const SPEC = { ljmp: "LJMP a16", movAimm: "MOV A,#imm", acall: "ACALL a11", nop: "NOP", movR0imm: "MOV Rn,#imm", lcall: "LCALL a16", sjmp: "SJMP rel", addAimm: "ADD A,#imm", ret: "RET", movP1A: "MOV dir,A" };
+  FLASH.forEach(f => { if (f.op) f.form = A51.FORMS.find(x => x.spec === SPEC[f.op]); });
 
   /**
    * "Opcode Açılımı" paneli içeriği (her komut türü için elle yazılmış).
@@ -200,10 +203,42 @@ function buildCallStackModel() {
   const STEPS = DEFS.map(s => { st = { ...st, ...s.d }; return { ...s, v: { ...st } }; });
   // Register izleme paneli için her adıma tam register haritası eklenir
   STEPS.forEach(s => { s.v.regs = demoRegisters(s.v); });
+  // Toplam makine çevrimi: komutun süresi, komutun son (mikro) adımında eklenir
+  let cyc = 0, tUs = 0;
+  STEPS.forEach((s, k) => {
+    if (s.row >= 0 && (k === STEPS.length - 1 || STEPS[k + 1].row !== s.row)) { const n = A51.cyclesOf(FLASH[s.row].form); cyc += n; tUs += n * A51.cycleUs(); }
+    s.v.cyc = cyc; s.v.t = tUs;
+  });
+  // Adım süresi (otomatik çalıştırma için): komutun süresi, o komutun mikro adımlarına eşit bölünür
+  STEPS.forEach((s, k) => {
+    if (s.row < 0) { s.dt = 0; return; }
+    let a = k, b = k;
+    while (a > 0 && STEPS[a - 1].row === s.row) a--;
+    while (b < STEPS.length - 1 && STEPS[b + 1].row === s.row) b++;
+    s.dt = A51.cyclesOf(FLASH[s.row].form) * A51.cycleUs() / (b - a + 1);
+  });
+  // Port pinleri için her adıma hafif bir işlemci kopyası: port latch'leri (SFR) ve kullanıcının verdiği dış girişler.
+  // Pin seviyesi A51.pinLevel ile bulunur (latch AND dış giriş; ADuC841'de P1 yalnızca giriş). Program hiçbir pini
+  // okumadığı için dış giriş programın akışını değiştirmez; yalnızca pin seviyesini (ve canlı grafiği) değiştirir.
+  STEPS.forEach(s => {
+    const sfr = new Uint8Array(256);
+    Object.keys(A51.PORTS).forEach(a => { sfr[a] = parseInt(s.v.regs[A51.PORTS[a]], 16); });
+    s.cpu = { sfr, ext: { 0x80: 0xFF, 0x90: 0xFF, 0xA0: 0xFF, 0xB0: 0xFF }, timeUs: s.v.t, pwm: { startUs: 0 } };
+  });
   const sim = SIMULATIONS.find(s => s.id === "call-stack");
 
   return {
     id: "call-stack", title: sim.title, FLASH, ROW, STEPS, RAM_ADDRS, ramMode: "table",
+    // Program yalnızca P1'e yazıyor (MOV P1,A): P1 çıkış. Diğer pinlere kullanıcı dış giriş verebilir.
+    portUse: { 0x80: { write: 0, read: 0 }, 0x90: { write: 0xFF, read: 0 }, 0xA0: { write: 0, read: 0 }, 0xB0: { write: 0, read: 0 } },
+    /**
+     * Bir pinin dış girişini değiştirir; yeni seviye bu adımdan programın sonuna kadar geçerlidir.
+     * @param {number} i - Adım. @param {number} a - Port adresi. @param {number} bit
+     */
+    setInput(i, a, bit) {
+      const on = !(STEPS[i].cpu.ext[a] >> bit & 1);
+      for (let k = i; k < STEPS.length; k++) STEPS[k].cpu.ext[a] = on ? STEPS[k].cpu.ext[a] | 1 << bit : STEPS[k].cpu.ext[a] & ~(1 << bit);
+    },
     opcodeInfo,
     cards: (p, v) => {
       const pk = v.pcl !== "--", po = p.pcl === "--" ? p.pch + "--" : p.pch + p.pcl;

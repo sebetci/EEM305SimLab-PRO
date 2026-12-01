@@ -12,7 +12,7 @@
  * @author      Sercan Sebetçi <sercan.sebetci@ogr.sakarya.edu.tr>
  * @copyright   2026 Sercan Sebetçi
  * @license     MIT
- * @version     1.2.0 (2026-11-15)
+ * @version     1.4.0 (2026-11-25)
  */
 
 /**
@@ -33,9 +33,10 @@ function createTimeline(canvas, STEPS, getCur, onJump) {
     const tick = { color: col("--muted"), font: { size: 9.5, family: "JetBrains Mono Var, Consolas, monospace" } };
     // Chart.js eklentisi: veriler çizildikten sonra o anki adıma dikey çizgi ve nokta çizer
     const marker = { id: "stepMarker", afterDatasetsDraw(ch) {
-      const x = ch.scales.x.getPixelForValue(getCur()), { top, bottom } = ch.chartArea, c = ch.ctx;
+      // Canlı motorda grafik adım listesinden geride kalabilir: işaretçi grafikteki son veriyle sınırlanır
+      const i = Math.min(getCur(), spData.length - 1), x = ch.scales.x.getPixelForValue(i), { top, bottom } = ch.chartArea, c = ch.ctx;
       c.save(); c.strokeStyle = col("--pc"); c.lineWidth = 2; c.beginPath(); c.moveTo(x, top); c.lineTo(x, bottom); c.stroke();
-      c.fillStyle = col("--pc"); c.beginPath(); c.arc(x, ch.scales.y.getPixelForValue(spData[getCur()].y), 3.5, 0, Math.PI * 2); c.fill(); c.restore();
+      c.fillStyle = col("--pc"); c.beginPath(); c.arc(x, ch.scales.y.getPixelForValue(spData[i].y), 3.5, 0, Math.PI * 2); c.fill(); c.restore();
     } };
     chart = new Chart(canvas, {
       type: "line",

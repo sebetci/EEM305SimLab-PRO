@@ -9,7 +9,7 @@
  * @author      Sercan Sebetçi <sercan.sebetci@ogr.sakarya.edu.tr>
  * @copyright   2026 Sercan Sebetçi
  * @license     MIT
- * @version     1.2.0 (2026-11-15)
+ * @version     1.3.0 (2026-11-25)
  */
 
 /**
@@ -39,6 +39,14 @@ const UI = {
     noInstr: "No instruction executed yet. PC = 0000h, so the first byte fetched will be flash[0000h].",
     pch: "PC high", pcl: "PC low", pc16: "PC · 16 bit", sp8: "SP · 8 bit", acc: "A · 8 bit", p1: "P1 · 8 bit", bReg: "B · 8 bit", dptr: "DPTR · 16 bit", psw: "PSW · CY",
     bank: "Bank", cpu: "CPU", ramShort: "RAM", flashShort: "FLASH", stopped: "Stopped",
+    cycCol: "cycle", cycColHint: "Machine cycles: how long the instruction takes. 12 MHz crystal: 1 machine cycle = 12 clock periods = 1 µs", cycCard: "Cycles",
+    portsTitle: "Ports", portsNote: "bit level · click a blue switch to drive a pin", portLatch: "Latch", portLatchHint: "The port SFR: the value the program wrote",
+    portExt: "Input", portExtHint: "Level applied to the pin from outside (switch, button …). Click to change.", portPin: "Pin", portPinHint: "Pin = latch AND input. MOV A,P1 and JB P1.0 read this.",
+    portDir: "Dir", portLocked: "Output pin: no user input", portMasked: "Latch is 0: the pin is driven low, the input cannot be read",
+    portClick: "Click: toggle the input of", portFixed: "This simulation is precomputed; inputs cannot be changed here. Use Code Lab to drive pins.",
+    roleOut: "O", roleIn: "I", roleIo: "I/O", roleFree: "—", roleOutTip: "output: the program writes this pin", roleInTip: "input: the program reads this pin",
+    roleIoTip: "the program writes and reads this pin", roleFreeTip: "the program does not use this pin",
+    portLegend: "To drive a pin, click its blue switch in the Input row (filled = 1, empty = 0); output pins (O) have no switch. Pin = latch AND input. Reading instructions (MOV A,P1, JB P1.0) read the pins; read-modify-write instructions (ANL P1,#…, SETB P1.0, INC P1) read the latch. An input can only be read while its latch bit is 1 (FFh after reset). An input change takes effect from the next step; later steps are recomputed. Highlighted: changed in this step.",
     aboutProject: "About This Project", contact: "Contact", security: "Security",
     secItems: ["Runs entirely inside your browser's sandbox; nothing is installed on your computer.", "Network access is disabled by a Content Security Policy at the top of index.html: the page cannot send data to or load anything from the internet.", "It reads a file from your computer only when you open an .asm file in Code Lab yourself."], resources: "Resources", resLibs: "Libraries", resRefs: "References", resWeb: "Web Technologies",
     setTitle: "Settings", setLang: "Language", setLangHint: "Interface language",
@@ -83,6 +91,14 @@ const UI = {
     noInstr: "Henüz komut işletilmedi. PC = 0000h, yani ilk okunacak byte flash[0000h].",
     pch: "PC yüksek", pcl: "PC düşük", pc16: "PC · 16 bit", sp8: "SP · 8 bit", acc: "A · 8 bit", p1: "P1 · 8 bit", bReg: "B · 8 bit", dptr: "DPTR · 16 bit", psw: "PSW · CY",
     bank: "Bank", cpu: "CPU", ramShort: "RAM", flashShort: "FLASH", stopped: "Durdu",
+    cycCol: "cycle", cycColHint: "Machine cycle (makine çevrimi): komutun süresi. 12 MHz kristalde 1 cycle = 12 saat periyodu = 1 µs", cycCard: "Cycles",
+    portsTitle: "Portlar", portsNote: "bit düzeyinde · pine 0/1 vermek için mavi anahtara tıklayın", portLatch: "Latch", portLatchHint: "Portun SFR'si: programın yazdığı değer",
+    portExt: "Dış giriş", portExtHint: "Dış dünyanın pine uyguladığı seviye (anahtar, buton …). Tıklayarak değiştirin.", portPin: "Pin", portPinHint: "Pin = latch AND dış giriş. MOV A,P1 ve JB P1.0 bunu okur.",
+    portDir: "Yön", portLocked: "Çıkış pini: kullanıcı girişi kapalı", portMasked: "Latch 0: pin 0'a sürülüyor, dış giriş okunamaz",
+    portClick: "Tıklayın: dış girişini değiştir:", portFixed: "Bu simülasyon önceden hazırlanmıştır; girişler burada değiştirilemez. Pinlere giriş vermek için Code Lab'ı kullanın.",
+    roleOut: "Ç", roleIn: "G", roleIo: "G/Ç", roleFree: "—", roleOutTip: "çıkış: program bu pine yazıyor", roleInTip: "giriş: program bu pini okuyor",
+    roleIoTip: "program bu pine hem yazıyor hem okuyor", roleFreeTip: "program bu pini kullanmıyor",
+    portLegend: "Pine giriş vermek için Dış giriş satırındaki mavi anahtara tıklayın (dolu = 1, boş = 0); çıkış pinlerinde (Ç) anahtar yoktur. Pin = latch AND dış giriş. Okuma komutları (MOV A,P1, JB P1.0) pinleri; oku-değiştir-yaz komutları (ANL P1,#…, SETB P1.0, INC P1) latch'i okur. Giriş yalnızca latch biti 1 iken okunabilir (reset sonrası FFh). Giriş değişikliği bir sonraki adımdan itibaren geçerlidir; sonraki adımlar yeniden hesaplanır. Vurgulu: bu adımda değişen.",
     aboutProject: "Proje Hakkında", contact: "İletişim", security: "Güvenlik",
     secItems: ["Tamamen tarayıcının korumalı ortamında çalışır; bilgisayara hiçbir şey kurmaz.", "Ağ erişimi, index.html dosyasının başındaki İçerik Güvenliği Politikası (CSP) ile kapatılmıştır: sayfa internete veri gönderemez ve internetten hiçbir şey yükleyemez.", "Bilgisayardaki bir dosyayı yalnızca Code Lab'da .asm dosyasını kendin açtığında okur."], resources: "Kaynaklar", resLibs: "Kütüphaneler", resRefs: "Başvuru Kaynakları", resWeb: "Web Teknolojileri",
     setTitle: "Ayarlar", setLang: "Dil", setLangHint: "Arayüz dili",

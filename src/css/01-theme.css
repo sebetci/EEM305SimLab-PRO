@@ -4,26 +4,26 @@
  * @description Renkler YALNIZCA CSS değişkenleri üzerinden kullanılır; böylece açık ve koyu temada
  *              çalışır. Koyu tema "<html data-theme="dark">" ile seçilir (bkz. core/router.js > applyChrome).
  *              Önemli renkler: "--accent` vurgu (SP, düğmeler) / "--pc" program sayacı /
- *              `--chg` bu adımda değişen değer / `--ok` geçerli stack verisi.
+ *              `--chg` bu adımda değişen değer / `--ok` geçerli stack verisi / `--bad` uyarı (ör. okunamayan giriş).
  *
  * @author      Sercan Sebetçi <sercan.sebetci@ogr.sakarya.edu.tr>
  * @copyright   2026 Sercan Sebetçi
  * @license     MIT
- * @version     1.2.0 (2026-11-15)
+ * @version     1.3.0 (2026-11-25)
  */
 /* === Tema renkleri === */
 :root{
   --bg:#f4f6fa;--card:#ffffff;--soft:#f3f5f9;--text:#0f172a;--muted:#64748b;--border:#e3e8ef;
   --accent:#2563eb;--accentBg:#e0eaff;--onAccent:#ffffff;
   --pc:#7c3aed;--pcBg:#efe9ff;
-  --chg:#c2410c;--chgBg:#ffedd5;--ok:#15803d;--okBg:#dcfce7;--dim:#a0aec0;
+  --chg:#c2410c;--chgBg:#ffedd5;--ok:#15803d;--okBg:#dcfce7;--dim:#a0aec0;--bad:#b91c1c;--badBg:#fee2e2;
   --nav:#0f172a;--navText:#f1f5f9;--navMuted:#94a3b8;
 }
 [data-theme="dark"]{
   --bg:#0b1120;--card:#111827;--soft:#172033;--text:#e5e7eb;--muted:#94a3b8;--border:#233046;
   --accent:#60a5fa;--accentBg:#1b3358;--onAccent:#0b1120;
   --pc:#c4b5fd;--pcBg:#2b1d55;
-  --chg:#fdba74;--chgBg:#43200a;--ok:#4ade80;--okBg:#06301a;--dim:#4b5563;
+  --chg:#fdba74;--chgBg:#43200a;--ok:#4ade80;--okBg:#06301a;--dim:#4b5563;--bad:#f87171;--badBg:#3b1212;
   --nav:#060a14;--navText:#e5e7eb;--navMuted:#94a3b8;
 }
 *{box-sizing:border-box}
