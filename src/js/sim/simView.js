@@ -127,9 +127,10 @@ function SimView(root, model) {
           : '<div class="legend"><span><span class="b sp">SP</span>' + t("lgSp") + '</span><span><span class="b stack">STACK</span>' + t("lgStack") + '</span><span><span class="b stale">OLD</span>' + t("lgStale") + "</span></div>") +
       "</section>" +
       '<section class="panel"><div class="pTitle">' + t("flowTitle") + "<small>" + t("flowNote") + '</small></div><div class="flowBox" id="flow"></div>' +
+        // Osilatör ve zamanlama: her iki modda görünür (sim/scope.js). Manuelde son komutlar, otomatikte akan pencere.
+        '<div id="scopeWrap"><div class="sub">' + ic("activity") + L(T2("Oscillator and Signals", "Osilatör ve Sinyaller")) + '<span class="scopeClk mono" id="scopeClk"></span></div><canvas id="scope"></canvas><div id="scopeInfo"></div></div>' +
         '<div class="legend"><span><span class="sw" style="background:var(--chg)"></span>' + t("lgFlow") + '</span><span><span class="sw" style="background:var(--pc)"></span>' + t("lgPcPtr") + '</span><span><span class="sw" style="background:var(--accent)"></span>' + t("lgSpPtr") + "</span></div></section>" +
-      '<section class="panel portPanel" id="portPanel"><div class="pTabs" id="ptabs"></div><div id="ports"></div>' +
-        '<div id="scopeWrap" hidden><div class="sub">' + ic("activity") + L(T2("Live Signals", "Canlı Sinyaller")) + '</div><canvas id="scope"></canvas><div id="scopeInfo"></div></div></section>' +
+      '<section class="panel portPanel" id="portPanel"><div class="pTabs" id="ptabs"></div><div id="ports"></div></section>' +
       '<section class="panel full"><div class="explGrid">' +
         '<div><div class="sub">' + t("opcode") + '</div><div id="opv"></div></div>' +
         '<div><div class="sub">' + t("inside") + '</div><ol class="ops" id="ops"></ol></div>' +
@@ -377,7 +378,11 @@ function SimView(root, model) {
   /** Adımın ekrandaki süresi (ms). Süresi 0 olan mikro adımlar yavaş ölçekte de görünsün diye en az 250 ms. */
   const stepMs = s => { if (run.scale < 0) return -run.scale; const ms = (s.dt || 0) * run.scale / 1000; return ms > 0 ? ms : run.scale >= 1e5 ? 250 : 0; };
   /** Sayfadan çıkıldıysa (adres değişti) zamanlayıcılar durur. @returns {boolean} */
-  const gone = () => { if ($("simT")) return false; run.on = false; clearTimeout(run.timer); clearInterval(run.clk); return true; };
+  // Bu SimView'in kendi öğeleri. Kimlikle aramak (`$("simT")`) yetmez: Reset ya da bir ayar sayfayı yeniden kurunca
+  // yeni sayfada aynı kimlikli öğeler olur ve eski SimView'in zamanlayıcıları "hâlâ sayfadayım" sanıp çalışmayı sürdürür
+  // (iki simülasyon aynı ekrana sırayla çizer). Öğe nesnesinin kendisi sayfadan kalkınca `isConnected` false olur.
+  const simTEl = $("simT"), scopeEl = $("scope"), scopeInfoEl = $("scopeInfo"), scopeClkEl = $("scopeClk");
+  const gone = () => { if (simTEl.isConnected) return false; run.on = false; clearTimeout(run.timer); clearInterval(run.clk); return true; };
   function tick() {
     if (!run.on || gone()) return;
     const now = performance.now();
@@ -391,19 +396,22 @@ function SimView(root, model) {
       if (STEPS[cur].stop) { stopRun(); break; }
     }
     if (guard >= 5000) run.debt = 0;
-    if (moved || !run.on) render();
-    if (run.on) run.timer = setTimeout(tick, wait);
+    // Ekran en fazla ~10 kez/s yeniden çizilir (hızlı ölçeklerde her adımı çizmek tarayıcıyı kilitler); duruşta hemen çizilir
+    if (moved) run.dirty = true;
+    if (run.dirty && (!run.on || now - (run.drawn || 0) >= 100)) { run.dirty = false; run.drawn = now; render(); }
+    if (run.on) run.timer = setTimeout(tick, run.dirty ? Math.min(wait, 100) : wait);
   }
   function startRun() {
     if (run.mode !== "auto") return;
-    run.on = true; run.last = run.adv = run.segStart = performance.now(); run.debt = 0; run.segSim = STEPS[cur].v.t || 0;
+    run.on = true; run.last = run.adv = run.segStart = performance.now(); run.debt = 0; run.segSim = scopeT(STEPS, cur);
     clearInterval(run.clk); run.clk = setInterval(renderClock, 100);
     renderRun(); tick();
   }
   function stopRun() {
     if (gone()) return;
-    if (run.on) { run.realMs += performance.now() - run.segStart; run.simUs += (STEPS[cur].v.t || 0) - run.segSim; }
-    run.on = false; clearTimeout(run.timer); clearInterval(run.clk); renderRun();
+    if (run.on) { run.realMs += performance.now() - run.segStart; run.simUs += scopeT(STEPS, cur) - run.segSim; }
+    run.on = false; clearTimeout(run.timer); clearInterval(run.clk);
+    if (run.dirty) { run.dirty = false; render(); } else renderRun();   // bekleyen çizim varsa ekran son adımı göstersin
   }
   /** Manuel / otomatik mod seçimi; manuele geçince çalışma durur. @param {string} m */
   function setMode(m) { if (m === "manual") stopRun(); run.mode = m; ls.set("eem305.runMode", m); renderRun(); }
@@ -419,11 +427,14 @@ function SimView(root, model) {
   function renderClock() {
     if (gone()) return;
     const tt = STEPS[cur].v.t || 0, auto = run.mode === "auto";
-    let l1 = "sim " + L(A51.fmtUs(tt)), l2 = "";
+    // Çalışırken simülasyon zamanı ve sıradaki adıma kalan süre canlı akar (yavaş ölçekte bir adım dakikalar sürebilir)
+    const live = run.on ? scopeNow() : tt;
+    let l1 = "sim " + L(A51.fmtUs(live)), l2 = "";
     if (auto) {
-      const nx = STEPS[cur + 1] || STEPS[cur];
-      l1 += " · " + L(T2("next ", "sıradaki ")) + L(A51.fmtUs(stepMs(nx) * 1000));
-      const real = run.realMs + (run.on ? performance.now() - run.segStart : 0), sim = run.simUs + (run.on ? tt - run.segSim : 0);
+      const nx = STEPS[cur + 1] || STEPS[cur], ms = stepMs(nx);
+      l1 += " · " + (run.on ? L(T2("next step in ", "sıradaki adım ")) + L(A51.fmtUs(Math.max(0, ms - (performance.now() - run.adv)) * 1000)) + L(T2("", " sonra"))
+                            : L(T2("next ", "sıradaki ")) + L(A51.fmtUs(ms * 1000)));
+      const real = run.realMs + (run.on ? performance.now() - run.segStart : 0), sim = run.simUs + (run.on ? live - run.segSim : 0);
       l2 = '<span class="' + (run.on ? "live" : "") + '">' + (run.on ? "● " : "⏸ ") + L(T2("since Run ", "Run'dan beri ")) + "<b>" + fmtClock(real) + "</b> · sim " + L(A51.fmtUs(sim)) + "</span>";
     }
     $("simT").innerHTML = "<span>" + l1 + "</span><span>" + l2 + "</span>";
@@ -442,23 +453,29 @@ function SimView(root, model) {
     renderClock();
   }
 
-  // === Canlı sinyal grafiği (otomatik mod, Osilatör sekmesi): sim/scope.js ===
+  // === Osilatör ve sinyaller (veri akışı kartının altında, her iki modda): sim/scope.js ===
   // Sağ kenar "şimdi"dir; çalışırken bir adımın süresi boyunca gerçek zamanla akar.
+  // Manuelde Next / Back ile adım değişince grafik yeni zamana 450 ms'de kayarak geçer (sıçramaz).
+  const glide = { from: 0, to: 0, at: 0 };
   const scopeNow = () => {
-    const t0 = STEPS[cur].v.t || 0, nx = STEPS[cur + 1];
-    if (!run.on || !nx) return t0;
-    const ms = stepMs(nx);
-    return t0 + (ms > 0 ? Math.min(1, (performance.now() - run.adv) / ms) : 0) * ((nx.v.t || 0) - t0);
+    const t0 = STEPS[cur].v.t || 0, nx = STEPS[cur + 1], now = performance.now();
+    if (run.on && nx) {
+      const ms = stepMs(nx);
+      glide.to = glide.from = t0 + (ms > 0 ? Math.min(1, (now - run.adv) / ms) : 0) * ((nx.v.t || 0) - t0);
+      return glide.to;
+    }
+    if (t0 !== glide.to) { glide.from = glideAt(now); glide.to = t0; glide.at = now; }
+    return glideAt(now);
   };
+  /** Geçişin o anki zamanı (yumuşak bitiş). @param {number} now @returns {number} */
+  const glideAt = now => { const k = Math.min(1, (now - glide.at) / 450), e = 1 - Math.pow(1 - k, 3); return glide.from + (glide.to - glide.from) * e; };
   (function scopeLoop() {
     let last = 0;
     const frame = now => {
-      if (!document.body.contains($("scope"))) return;   // sayfadan çıkıldı: döngü biter
+      if (!scopeEl.isConnected) return;   // bu SimView'in sayfası kalktı: döngü biter
       if (now - last > 33) {
         last = now;
-        const show = run.mode === "auto" && ui.tab === "osc";
-        $("scopeWrap").hidden = !show;
-        if (show) drawScope($("scope"), $("scopeInfo"), { steps: STEPS, cur, tNow: scopeNow(), scale: run.scale, portUse: model.portUse });
+        drawScope(scopeEl, scopeInfoEl, { steps: STEPS, cur, tNow: scopeNow(), scale: run.mode === "auto" ? run.scale : null, portUse: model.portUse, clkEl: scopeClkEl });
       }
       requestAnimationFrame(frame);
     };

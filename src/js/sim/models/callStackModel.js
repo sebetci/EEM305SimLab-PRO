@@ -237,7 +237,11 @@ function buildCallStackModel() {
      */
     setInput(i, a, bit) {
       const on = !(STEPS[i].cpu.ext[a] >> bit & 1);
-      for (let k = i; k < STEPS.length; k++) STEPS[k].cpu.ext[a] = on ? STEPS[k].cpu.ext[a] | 1 << bit : STEPS[k].cpu.ext[a] & ~(1 << bit);
+      for (let k = i; k < STEPS.length; k++) {
+        const c = STEPS[k].cpu;
+        c.ext[a] = on ? c.ext[a] | 1 << bit : c.ext[a] & ~(1 << bit);
+        scopeForget(c);   // sim/scope.js pin önbelleği
+      }
     },
     opcodeInfo,
     cards: (p, v) => {

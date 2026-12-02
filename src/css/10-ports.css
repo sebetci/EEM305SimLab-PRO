@@ -61,12 +61,12 @@ table.port td.role.io{color:var(--pc)}
 .runCtl .seg button{width:84px;text-align:center}
 .runCtl #selScale{width:210px}
 .runCtl #bRun:disabled,.runCtl select:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
-/* Canlı sinyal grafiği (sim/scope.js) */
-#scopeWrap{margin-top:10px;flex:none}
-.portPanel:has(#scopeWrap:not([hidden])) #ports{flex:0 1 auto}   /* grafik, sekme içeriğinin hemen altında */
-#scopeWrap .sub{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px;margin-bottom:4px}
+/* Osilatör ve sinyaller (sim/scope.js): veri akışı kartının altında, her iki modda */
+#scopeWrap{flex:none;margin-top:6px;border-top:1px solid var(--border);padding-top:6px}
+#scopeWrap .sub{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px;margin-bottom:4px;white-space:nowrap}
+#scopeWrap .scopeClk{margin-left:auto;font-weight:400;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 #scope{display:block;width:100%;border:1px solid var(--border);border-radius:8px;background:var(--card)}
-#scopeInfo{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+#scopeInfo{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45}
 #scopeInfo .pwmInfo{color:#16a34a}
 body.running #bRun{background:var(--chg);border-color:var(--chg)}
 
